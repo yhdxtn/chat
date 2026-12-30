@@ -155,6 +155,26 @@ python scripts/build.py
 
 > AI 检索读取的是最近一次整理好的本地快照，不是微信实时消息。后台自动刷新会让快照保持最新；如果 AI 对话一直显示旧时间，请新开一轮对话或重新加载 MCP 客户端。
 
+### 让 Codex 接入 MCP（首次使用配置一次）
+
+**打开 Moect 不会自动修改 Codex 的配置**，每个使用者需要在 Codex 里注册一次 MCP 服务。发布包 ZIP 已内置 `MoectMCP.exe`，不需要另外安装 Python。
+
+1. 解压发布包并启动 `Moect.exe`，连接真实微信账号。
+2. 在「设置 → AI 检索会话」中新建分组，勾选允许 Codex 读取的联系人或群聊，启用并保存。未启用任何分组时，Codex 读不到会话。
+3. 编辑 `%USERPROFILE%\.codex\config.toml`，加入（把路径改成自己解压后的实际路径）：
+
+   ```toml
+   [mcp_servers.moect-ai]
+   command = 'C:\Apps\Moect\MoectMCP.exe'
+   args = []
+   startup_timeout_sec = 25
+   tool_timeout_sec = 90
+   ```
+
+4. 新开一轮 Codex 对话（或重启 Codex），即可使用 `list_selected_work_chats` 和 `search_work_messages` 两个只读工具。
+
+如果希望 Codex 读取当前账号的全部会话，可在 `%LOCALAPPDATA%\Moect\codex-access.json` 中按账号配置 `all_sessions: true`，具体格式见 [docs/本机AI检索.md](docs/本机AI检索.md)。若从源码运行，也可以把 MCP 命令改为装有 `requirements-ai.txt` 的 Python + `local_ai/mcp_server.py`。
+
 ## 数据目录与隐私
 
 - 默认数据目录：`%LOCALAPPDATA%\Moect`；缓存、任务、配置、快照和媒体密钥缓存都在本机。

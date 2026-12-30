@@ -80,6 +80,17 @@ subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--clean','--win
     '--workpath','build-support/updater-build','--specpath','build-support',
     '--add-data',str(root/'ui/online-config.json')+';ui','--exclude-module','PySide6','--exclude-module','webview',
     str(root/'updater.py')],cwd=root,env=env,check=True)
+# Standalone stdio MCP server so Codex and other local AI clients do not need
+# Python or a source checkout.
+subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onefile','--console',
+    '--name','MoectMCP','--icon',str(icon),'--distpath','build-support/mcp',
+    '--workpath','build-support/mcp-build','--specpath','build-support',
+    '--paths',str(root),'--copy-metadata','mcp',
+    '--hidden-import','local_ai.codex_reader',
+    '--exclude-module','PySide6','--exclude-module','PyQt5','--exclude-module','PyQt6',
+    '--exclude-module','webview','--exclude-module','tkinter',
+    str(root/'local_ai'/'mcp_server.py')],cwd=root,env=env,check=True)
 destination=root/'dist/Moect';shutil.copy2(root/'build-support/updater/MoectUpdater.exe',destination/'MoectUpdater.exe')
+shutil.copy2(root/'build-support/mcp/MoectMCP.exe',destination/'MoectMCP.exe')
 managed=sorted(p.relative_to(destination).as_posix() for p in destination.rglob('*') if p.is_file() and p.name!='program-files.json')
 (destination/'program-files.json').write_text(json.dumps({'version':VERSION,'files':managed},ensure_ascii=False,indent=2),encoding='utf-8')
