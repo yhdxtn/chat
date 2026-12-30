@@ -1,0 +1,23 @@
+[Unit]
+Description=Moect AI read-only search API
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=moectapi
+Group=moectapi
+WorkingDirectory=/opt/moect-ai-api
+Environment=MOECT_AI_DB_PASSWORD_FILE=/etc/moect-ai-api/db-password
+Environment=MOECT_AI_API_TOKEN_FILE=/etc/moect-ai-api/api-token
+ExecStart=/usr/bin/python3 -m local_ai.remote_api
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target
