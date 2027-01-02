@@ -107,9 +107,11 @@ class WindowStateTests(unittest.TestCase):
 
         dll_error = RuntimeError('Failed to resolve Python.Runtime.Loader.Initialize from Python.Runtime.dll')
         with patch('sys.argv', ['edge_app.py']), patch.object(edge_app, 'Service') as service, \
+                patch('core.instance.SingleInstance') as single_instance, \
                 patch.object(edge_app.webview, 'create_window'), \
                 patch.object(edge_app.webview, 'start', side_effect=dll_error) as start, \
                 patch.object(edge_app.ctypes.windll, 'user32') as user32:
+            single_instance.return_value.already_running = False
             self.assertEqual(edge_app.main(), 1)
             service.return_value.shutdown.assert_called_once()
             user32.MessageBoxW.assert_called_once()

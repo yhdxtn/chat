@@ -1,5 +1,5 @@
 import {useState,type MouseEvent} from 'react'
-import {Check,FolderOpen,Palette,HelpCircle,Link2,RefreshCw} from 'lucide-react'
+import {Check,FolderOpen,Palette,HelpCircle,Link2,RefreshCw,Sparkles} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {Switch} from '@/components/ui/switch'
 import {StoragePage} from './StoragePage'
@@ -8,14 +8,24 @@ import {AiAccessSettings} from './AiAccessSettings'
 
 type Props={state:any;changingAppearance:boolean;onTheme:(event:MouseEvent<HTMLButtonElement>)=>void;
   onAccent:(id:string)=>void;onAction:(action:string)=>void;onConnect:()=>void;
-  onImport:()=>void;onDemo:()=>void;onTutorial:()=>void;onSettings:(patch:Record<string,boolean>)=>Promise<void>;onStorageChanged:()=>Promise<any>;onError:(error:any)=>void}
+  onImport:()=>void;onDemo:()=>void;onTutorial:()=>void;onSettings:(patch:Record<string,boolean>)=>Promise<void>;onOneClickSetup:()=>Promise<any>;onStorageChanged:()=>Promise<any>;onError:(error:any)=>void}
 
-export function SettingsPage({state,changingAppearance,onTheme,onAccent,onAction,onConnect,onImport,onDemo,onTutorial,onSettings,onStorageChanged,onError}:Props){
+export function SettingsPage({state,changingAppearance,onTheme,onAccent,onAction,onConnect,onImport,onDemo,onTutorial,onSettings,onOneClickSetup,onStorageChanged,onError}:Props){
   const [saving,setSaving]=useState<string|null>(null)
+  const [setupBusy,setSetupBusy]=useState(false)
+  const [setupResult,setSetupResult]=useState<any>(null)
+  const [setupError,setSetupError]=useState('')
   const toggle=async(key:'auto_refresh_enabled'|'auto_start_enabled',value:boolean)=>{
     if(saving)return
     setSaving(key)
     try{await onSettings({[key]:value})}finally{setSaving(null)}
+  }
+  const runOneClick=async()=>{
+    if(setupBusy)return
+    setSetupBusy(true);setSetupError('')
+    try{setSetupResult(await onOneClickSetup())}
+    catch(error:any){setSetupError(String(error?.message||error||'配置失败'))}
+    finally{setSetupBusy(false)}
   }
   return <div className="page-shell settings-page">
     <header className="page-heading"><h2>设置</h2></header>
@@ -34,6 +44,13 @@ export function SettingsPage({state,changingAppearance,onTheme,onAccent,onAction
           <Button variant="outline" className="rounded-full" onClick={onImport}>打开已有备份</Button>
           <Button variant="ghost" className="rounded-full" onClick={onDemo}>{state.library?.demo?'返回':'演示模式'}</Button>
         </div>
+      </section>
+      <section className="settings-card">
+        <header className="settings-card-heading"><h3><Sparkles/>一键配置</h3></header>
+        <p className="mb-3 text-sm leading-relaxed text-muted-foreground">自动开启开机自启与后台刷新，并把 Codex 的 MCP 服务写入 <code>%USERPROFILE%\.codex\config.toml</code>，指向本程序附带的 MoectMCP.exe。可重复执行。</p>
+        <Button className="rounded-full" disabled={setupBusy} onClick={()=>void runOneClick()}>{setupBusy?'正在配置…':'一键配置 Codex 与开机自启'}</Button>
+        {setupResult&&<p role="status" className="mt-3 text-xs text-emerald-600">已配置开机自启，并写入 Codex 配置：{setupResult.codex?.config}</p>}
+        {setupError&&<p role="alert" className="mt-3 text-xs text-red-600">{setupError}</p>}
       </section>
       <section className="settings-card appearance-card">
         <header className="settings-card-heading"><h3><Palette/>外观</h3>

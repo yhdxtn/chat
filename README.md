@@ -159,6 +159,19 @@ python scripts/build.py
 
 **打开 Moect 不会自动修改 Codex 的配置**，每个使用者需要在 Codex 里注册一次 MCP 服务。发布包 ZIP 已内置 `MoectMCP.exe`，不需要另外安装 Python。
 
+#### 方式一：客户端一键配置（推荐）
+
+1. 解压发布包并启动 `Moect.exe`，连接真实微信账号。
+2. 在「设置 → AI 检索会话」中新建分组，勾选允许 Codex 读取的联系人或群聊，启用并保存。未启用任何分组时，Codex 读不到会话。
+3. 打开「设置 → 一键配置」，点击 **「一键配置 Codex 与开机自启」**。程序会自动：
+   - 开启开机自启（写入当前用户启动项，登录后以 `--hidden` 隐藏运行）；
+   - 开启每分钟后台自动刷新；
+   - 把 `[mcp_servers.moect-ai]` 写入 `%USERPROFILE%\.codex\config.toml`，`command` 指向安装目录的 `MoectMCP.exe`；
+   - 写入前备份原配置为 `config.toml.moect-backup`，并校验 TOML。
+4. 新开一轮 Codex 对话（或重启 Codex），即可使用 `list_selected_work_chats` 和 `search_work_messages` 两个只读工具。
+
+#### 方式二：手动配置
+
 1. 解压发布包并启动 `Moect.exe`，连接真实微信账号。
 2. 在「设置 → AI 检索会话」中新建分组，勾选允许 Codex 读取的联系人或群聊，启用并保存。未启用任何分组时，Codex 读不到会话。
 3. 编辑 `%USERPROFILE%\.codex\config.toml`，加入（把路径改成自己解压后的实际路径）：

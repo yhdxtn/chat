@@ -181,6 +181,16 @@ class Api:
                 result=svc.online.prepare_apply()
                 self._exiting=True
                 window.destroy()
+            elif action=='one_click_setup':
+                if os.name!='nt':raise ValueError('一键配置目前仅支持 Windows。')
+                from core.codex_setup import configure_codex
+                codex=configure_codex()
+                svc.settings({'auto_start_enabled':True,'auto_refresh_enabled':True})
+                try:self._sync_autostart(True)
+                except OSError:raise ValueError('开机自启设置未能写入系统，请检查权限后重试。') from None
+                self._background_close=True
+                self._sync_tray()
+                result={'ok':True,'codex':codex,'autostart':True,'config':str(svc.config_path)}
             else:
                 if action=='settings' and 'auto_start_enabled' in payload:
                     if type(payload['auto_start_enabled']) is not bool:raise ValueError('开机自启选项无效')
